@@ -1,0 +1,79 @@
+\documentclass[a4paper, 11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{pythonhighlight}
+\usepackage{chemformula}
+
+\pagestyle{headings}
+
+\title{Projet: Bases De Données 2024-2025}
+\author{\textsc{GIRAUD Nicolas, COURT Anthony} et \textsc{REVOL Ethan}}
+\date{28 Décembre 2024}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Le projet consiste à moddéliser une base de données d'une entreprise de vente automobile. Pour celà, différents éléments sont mobilisées comme par exemple les clients et employées de l'entreprise ou encore les voitures qu'elle possède avec les différents achats et réparations effectuées sur ces voitures. Voici un schéma modélisant la base : (voir page 3)
+\end{abstract}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\section{Projet}
+\subsection{Définitions des données}
+
+\begin{center}
+  \includegraphics[scale=0.55]{schema.png}
+\end{center}
+
+Certaines contraintes existent sur les éléments de la base. Les voitures possédant différents états (vendue, hors vente, occasion, neuf) elles ne peuvent évidemment pas être achetées si elles sont vendues ou hors vente (hors vente signifie que la voiture nécessite des réparations avant la mise en vente, cf table reparation).
+
+La date heure fin d'une réparation est aussi évidemment inférieure à la date heure debut de celle ci. Les voitures doivent aussi avoir un kilometrage inférieur à 100.000km.
+
+\subsection{Roles}
+
+Des rôles pourraient être intégrés à la base. Il faudrait évidemment des administrateurs (ici nous, puisque l'on à créer la base) qui disposeraient de tous les droits et d'un contrôle total sur les éléments de la base (avec GRANT ALL ON projet.* TO admin). Les mécaniciens et commerciaux disposeriaent également de rôles pour eux. Les mécaniciens doivent être en mesure de rajouter ou d'enlever des réparations ils disposeraient donc des droits suivants (GRANT INSERT, DELETE ON projet.reparation TO mecanicien). Les commerciaux quant à eux doivent pouvoir rajouter et enlever des achats fait par les clients, ils peuvent insérer manuellement de nouveaux clients si cela est nécessaire (bien qu'une procédure le gère automatiquement en cas d'achat, nous y reviendrons), ils disposeraient donc des droits suivants (GRANT INSERT, DELETE ON projet.achete TO commercial; GRANT INSERT on projet.client TO commercial).
+
+On pourrait également donner le droit à tous les employés de l'entreprise de faire des selects sur n'importe quelle table de la base, on pourrait même donner ces droits aux clients, pourquoi pas.
+
+
+\newpage
+
+\subsection{Objets de la base}
+
+La base en question contient 4 procédures, 2 déclencheurs et 2 fonctions, nous allons revenir sur ce que fait chacun de ce objets :
+
+\begin{itemize}
+\item Une fonction qui renvoit le nombre de voitures disponibles en ventes selon certains critères du client qui sont rentrés en paramètres, comme par exemple un kilometrage maximal, ou un prix minimal.
+\item Une procédure qui remplit la table achete (donc lorsq'un client achete une voiture) et effectue les modifications nécessaires dans la base lors de cet achat (par exemple met la voiture en etat vendue).
+\item Une procédure qui remplit la table reparation. Elle prend en paramètre la date de début de la réparation et ajoute la date de fin et le prix automatiquement en fonction du type de la réparation (qui est lui aussi pris en paramètre).
+\item Un déclencheur avant toute insertion dans la table achete qui vérifie que la date du contrôle technique soit valide (pour les voitures d'occasions). Si ce n'est pas le cas, la date d'achat est repoussée d'une semaine automatiquement et le contrôle technique est passé le jour même.
+\item Une procédure qui affiche la n-ième voiture la plus chère disponible en vente dans la base, tout en ignorant les NULL et à l'aide d'un curseur. N est une position donnée en paramètre.
+\item Une fonction qui renvoie une réduction du prix de la voiture si le client en est à son troisième achat dans l'entreprise. Un client bénéficie d'une réduction toute les 3 voitures achetées chez nous.
+\item Un déclencheur après une réparation qui ajoute un prix à la voiture et change son état en occasion si la voiture était hors vente lors de sa réparation. Le prix est calculé de façon intelligente en fonction du prix de base du modele correspondant et du kilometrage de la voiture maintenant réparée.
+\item Une procédure qui augmente le salaire des mécanicients ayant effectués 50 réparations depuis leur date d'embauche. Elle affiche le nombre d'augmentations.
+\end{itemize}
+
+\newpage
+
+\subsection{Répartition du travail et autres}
+
+Le travail a été bien réparti dans son ensemble. La création des tables a été répartie de manière équitable, de même pour les objets à définir. Les idées pour les objets venaient également de personnes différentes à chaque fois.
+
+Pour finir j'ajouterai que ce projet a été gratifiant à réaliser, et le travail de groupe était agréable.
+
+Merci d'avoir lu !
+
+% fin du document latex
+
+\end{document}
